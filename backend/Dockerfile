@@ -8,7 +8,7 @@ COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 
 # Download dependencies
-RUN ./mvnw dependency:go-offline
+RUN ./mvnw dependency:
 
 # Copy application source code
 COPY src/ src/
