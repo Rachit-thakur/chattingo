@@ -1,0 +1,18 @@
+# Maven build output
+target/
+
+# Git
+.git/
+.gitignore
+
+# Environment files - never copy secrets into image
+.env
+.env.*
+
+# IDE files
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+*.log
