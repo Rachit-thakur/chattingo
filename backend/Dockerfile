@@ -8,13 +8,13 @@ COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 
 # Download dependencies
-RUN ./mvnw dependency:go-offline
+RUN mvn dependency:go-offline
 
 # Copy application source code
 COPY src/ src/
 
 # Build executable JAR
-RUN ./mvnw clean package -DskipTests
+RUN mvn clean package -DskipTests
 
 
 # Stage 2: Run the application
