@@ -173,7 +173,7 @@ chattingo/
 > **Screenshot 2 -- Project files in the editor or terminal**
 >
 > ```{=html}
-> <!-- Add a screenshot showing the backend and frontend folders here. -->
+>  ![forest](images/Screenshot74.png)
 > ```
 
 ------------------------------------------------------------------------
