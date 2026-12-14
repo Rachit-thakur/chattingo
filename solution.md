@@ -170,11 +170,9 @@ chattingo/
 └── README.md
 ```
 
-> **Screenshot 2 -- Project files in the editor or terminal**
->
-> ```{=html}
->  ![forest](images/Screenshot74.png)
-> ```
+> **Screenshot -- Project files in the editor or terminal**
+
+  ![project structure](images/Screenshot74.png)
 
 ------------------------------------------------------------------------
 
@@ -199,21 +197,184 @@ For this setup, the frontend API configuration should use the browser's
 current origin as its default API base URL. This lets the browser call
 the same host that serves the website.
 
-> **Screenshot 3 -- Backend Dockerfile**
->
-> ```{=html}
-> <!-- Add a screenshot of backend/Dockerfile here. -->
-> ```
-> **Screenshot 4 -- Frontend Dockerfile**
->
-> ```{=html}
-> <!-- Add a screenshot of frontend/Dockerfile here. -->
-> ```
-> **Screenshot 5 -- Nginx configuration**
->
-> ```{=html}
-> <!-- Add a screenshot of frontend/nginx.conf here. -->
-> ```
+> **-- Backend Dockerfile**
+
+```bash
+# ==========================================
+# Stage 1: Build the Spring Boot Application
+# ==========================================
+
+# Use Maven with Java 17 to build the application
+FROM maven:3.9-eclipse-temurin-17 AS build
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Copy Maven configuration and wrapper files
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+
+# Download all Maven dependencies in advance
+# This improves build efficiency through Docker layer caching
+RUN mvn dependency:go-offline
+
+# Copy the application source code
+COPY src/ src/
+
+# Compile the source code and package it into an executable JAR
+# Tests are skipped to speed up the Docker image build
+RUN mvn clean package -DskipTests
+
+
+# ==========================================
+# Stage 2: Run the Spring Boot Application
+# ==========================================
+
+# Use a lightweight Java 17 JRE image for running the application
+# Maven and build tools are not required at runtime
+FROM eclipse-temurin:17-jre
+
+# Set the working directory inside the runtime container
+WORKDIR /app
+
+# Copy the executable JAR from the build stage
+COPY --from=build /app/target/chattingo-0.0.1-SNAPSHOT.jar app.jar
+
+# Document that the Spring Boot application listens on port 8080
+EXPOSE 8080
+
+# Start the Spring Boot application when the container launches
+ENTRYPOINT ["java", "-jar", "app.jar"] -->
+```
+> **-- Frontend Dockerfile**
+
+```bash
+# ==========================================
+# Stage 1: Build the React Application
+# ==========================================
+
+# Use Node.js 22 slim image to build the React application
+FROM node:22-slim AS build
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Copy package.json and package-lock.json
+# These files contain project dependencies and their versions
+COPY package*.json ./
+
+# Install dependencies using npm ci
+# Ensures a clean and reproducible installation based on package-lock.json
+RUN npm ci
+
+# Copy the remaining React application source code
+COPY . .
+
+# Build the React application for production
+# Generates optimized static files in the build directory
+RUN npm run build
+
+
+# ==========================================
+# Stage 2: Serve the React Application
+# ==========================================
+
+# Use lightweight Nginx Alpine image to serve static files
+FROM nginx:stable-alpine AS production
+
+# Copy the production build files from the build stage
+# Nginx serves these files as the frontend application
+COPY --from=build /app/build/ /usr/share/nginx/html/
+
+# Copy custom Nginx configuration
+# This config controls how Nginx serves the React application
+COPY nginx.conf /etc/nginx/nginx.conf
+
+# Expose port 80 for HTTP traffic
+EXPOSE 80
+```
+> **-- Nginx configuration**
+```bash
+
+# ==========================================
+# Nginx Global Events Configuration
+# ==========================================
+
+events {
+    # Defines the connection handling configuration
+}
+
+
+# ==========================================
+# HTTP Server Configuration
+# ==========================================
+
+http {
+
+    # Load MIME types to identify file formats correctly
+    # For example: HTML, CSS, JavaScript, JSON, images, etc.
+    include /etc/nginx/mime.types;
+
+    server {
+
+        # Listen for incoming HTTP requests on port 80
+        listen 80;
+
+
+        # ==========================================
+        # Backend API Reverse Proxy
+        # ==========================================
+
+        # Forward all API requests to the Spring Boot backend
+        location /api/ {
+            proxy_pass http://backend:8080;
+        }
+
+
+        # ==========================================
+        # Authentication Reverse Proxy
+        # ==========================================
+
+        # Forward authentication requests to the backend
+        location /auth/ {
+            proxy_pass http://backend:8080;
+        }
+
+
+        # ==========================================
+        # WebSocket Reverse Proxy
+        # ==========================================
+
+        # Forward WebSocket connections to the backend
+        location /ws {
+            proxy_pass http://backend:8080;
+
+            # Enable HTTP/1.1 for WebSocket communication
+            proxy_http_version 1.1;
+
+            # Forward WebSocket upgrade headers
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+        }
+
+
+        # ==========================================
+        # React Frontend Configuration
+        # ==========================================
+
+        # Serve React production build files using Nginx
+        location / {
+            root /usr/share/nginx/html;
+
+            # Serve the requested file if it exists.
+            # Otherwise, redirect the request internally to index.html.
+            # This supports React client-side routing.
+            try_files $uri $uri/ /index.html;
+        }
+    }
+}
+
+```
 
 ------------------------------------------------------------------------
 
