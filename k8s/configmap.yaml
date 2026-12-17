@@ -6,3 +6,5 @@ metadata:
 data:
   MYSQL_DATABASE: chattingo_db
   MYSQL_USER: admin
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql.chattingo.svc.cluster.local:3306/chattingo_db
+  SPRING_DATASOURCE_USERNAME: admin
