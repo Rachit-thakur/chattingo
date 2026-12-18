@@ -24,7 +24,34 @@ spec:
             - name: mysql-storage
               mountPath: /var/lib/mysql
 
+          env:
+             - name: MYSQL_ROOT_PASSWORD
+               valueFrom:
+                 secretKeyRef:
+                   name: chattingo-secret
+                   key: MYSQL_ROOT_PASSWORD
+             - name: MYSQL_PASSWORD
+               valueFrom:
+                 secretKeyRef:
+                   name: chattingo-secret
+                   key: MYSQL_PASSWORD
+
+             - name: MYSQL_DATABASE
+               valueFrom:
+                 configMapKeyRef:
+                   name: chattingo-config
+                   key: MYSQL_DATABASE
+
+             - name: MYSQL_USER
+               valueFrom:
+                 configMapKeyRef:
+                   name: chattingo-config
+                   key: MYSQL_USER         
+
+
       volumes:
         - name: mysql-storage
           persistentVolumeClaim:
             claimName: mysql-pvc
+
+
