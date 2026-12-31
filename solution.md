@@ -396,10 +396,7 @@ docker network ls
 ```
 
 > **Screenshot 6 -- Docker network created**
->
-> ```{=html}
-> <!-- Add terminal screenshot here. -->
-> ```
+![docker network image](images/Screenshot75.png)
 
 ------------------------------------------------------------------------
 
@@ -446,10 +443,7 @@ docker ps
 ```
 
 > **Screenshot 7 -- MySQL container running and ready**
->
-> ```{=html}
-> <!-- Add terminal screenshot here. -->
-> ```
+![ready container](images/Screenshot76.png)
 
 ------------------------------------------------------------------------
 
